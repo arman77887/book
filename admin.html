@@ -1,0 +1,140 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Admin | স্মৃতি</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">স্মৃ</span>
+      <span>স্মৃতি<span class="dot">.</span> / Admin</span>
+    </a>
+    <a href="/" class="text-link">সাইট দেখুন ↗</a>
+  </header>
+
+  <main class="section admin-page">
+    <div class="section-kicker">PRIVATE DASHBOARD</div>
+    <h1 style="font-size:48px">Admin <em>Panel</em></h1>
+    <p class="section-note">লেখা, অধ্যায়, ছবি ও মন্তব্য পরিচালনা করুন।</p>
+
+    <section id="loginPanel" class="admin-box">
+      <h2>অ্যাডমিন লগইন</h2>
+      <form id="loginForm" class="admin-form">
+        <label>ইমেইল
+          <input name="email" type="email" required autocomplete="username">
+        </label>
+        <label>পাসওয়ার্ড
+          <input name="password" type="password" required autocomplete="current-password">
+        </label>
+        <button class="btn btn-light">লগইন</button>
+        <p id="loginStatus" class="form-status"></p>
+      </form>
+      <p class="section-note">প্রথমে Supabase-এ Admin user তৈরি করে schema.sql-এর নির্দেশনা অনুসারে admin role দিতে হবে।</p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="admin-toolbar">
+        <button class="btn btn-light" id="newPost">+ নতুন লেখা</button>
+        <button class="btn" id="showMessages">বার্তা</button>
+        <button class="btn" id="showComments">মন্তব্য</button>
+        <button class="btn" id="logout">লগআউট</button>
+      </div>
+
+      <div class="admin-box">
+        <h2 id="editorHeading">নতুন লেখা</h2>
+        <form id="postForm" class="admin-form">
+          <input type="hidden" name="id">
+          <label>শিরোনাম
+            <input name="title" maxlength="180" required>
+          </label>
+          <label>ধরন
+            <select name="category">
+              <option value="chapter">অধ্যায়</option>
+              <option value="caption">Sad Caption</option>
+              <option value="deep">গভীর লেখা</option>
+            </select>
+          </label>
+          <label>সংক্ষিপ্ত পরিচিতি
+            <input name="excerpt" maxlength="300">
+          </label>
+          <label>সম্পূর্ণ লেখা
+            <textarea name="content" rows="12" required></textarea>
+          </label>
+          <label>অবস্থা
+            <select name="status">
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+            </select>
+          </label>
+          <div class="admin-toolbar">
+            <button class="btn btn-light" type="submit">সংরক্ষণ</button>
+            <button class="btn" type="button" id="resetPost">ফর্ম পরিষ্কার</button>
+          </div>
+          <p class="form-status" id="postStatus"></p>
+        </form>
+      </div>
+
+      <div class="admin-box">
+        <h2>প্রকাশিত ও Draft লেখা</h2>
+        <div id="postTable" class="admin-list"></div>
+      </div>
+
+      <div class="admin-box">
+        <h2>গ্যালারিতে ছবি যোগ</h2>
+        <form id="galleryForm" class="admin-form">
+          <label>ছবি
+            <input type="file" name="image" accept="image/*" required>
+          </label>
+          <label>ক্যাপশন
+            <input name="caption" maxlength="120">
+          </label>
+          <button class="btn btn-light">আপলোড</button>
+          <p class="form-status" id="galleryStatus"></p>
+        </form>
+        <div id="galleryAdminList" class="admin-list"></div>
+      </div>
+
+      <div class="admin-box" id="messagesBox" hidden>
+        <h2>যোগাযোগের বার্তা</h2>
+        <div id="messageList"></div>
+      </div>
+
+      <div class="admin-box" id="commentsBox" hidden>
+        <h2>মন্তব্য পর্যালোচনা</h2>
+        <div id="commentList"></div>
+      </div>
+    </section>
+  </main>
+
+  <style>
+    .admin-page{max-width:1100px;margin:auto}
+    .admin-box{background:#111;border:1px solid #292929;padding:28px;margin:25px 0}
+    .admin-box h2{font-size:24px;font-weight:500}
+    .admin-form{display:grid;gap:15px;max-width:760px}
+    .admin-form label{display:grid;gap:6px;color:#aaa;font-size:14px}
+    .admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+    .admin-toolbar .btn{background:#252525;color:#eee}
+    .admin-list{display:grid;gap:10px}
+    .admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #292929}
+    .admin-row strong{display:block}
+    .admin-row small{color:#888}
+    .admin-row button{background:#292929;color:white;border:0;padding:8px 12px;cursor:pointer}
+    .admin-row button.danger{color:#e59b91}
+    .admin-row .actions{display:flex;gap:6px;flex-wrap:wrap}
+    [hidden]{display:none!important}
+    @media(max-width:600px){
+      .admin-box{padding:18px}
+      .admin-row{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>
